@@ -315,4 +315,77 @@ function pilotCost(){
  by('atcomparison').textContent=(count==75?'The unit costs match.':('$'+Math.abs(cost-12).toFixed(2)+(count>75?' below':' above')+' the baseline per resolution.'))+' '+(count===100?'Review the severity of errors before expanding.':(100-count)+' unresolved '+(count===99?'case remains.':'cases remain.'));
 }
 by('verified').oninput=pilotCost;by('atbreak').onclick=()=>{by('verified').value=75;pilotCost()};pilotCost()
-</script></body></html>
+</script>
+<!-- GoatCounter: one view per visible portfolio route, fixed labels for interactions. -->
+<script>
+(() => {
+  if (location.hostname !== 'markozivkovic011.github.io') return;
+  window.goatcounter = {no_onload:true};
+  const pending = [];
+  function flush() {
+    if (document.visibilityState !== 'visible' || !window.goatcounter.count) return;
+    while (pending.length) {
+      const hit = pending.shift();
+      try { window.goatcounter.count(hit); } catch (_) { return; }
+    }
+  }
+  function record(path, title, event=false) {
+    if (pending.length < 50) pending.push({path,title,event});
+    flush();
+  }
+  const routes = new Map([
+    ['home','Home'],['ai','AI architecture'],['qe','Quality engineering system'],
+    ['quality','Quality'],['transformation','Transformation'],['atlas','AtlasSDLC'],
+    ['writing','Writing'],['career','Career'],['resources','Executive Resources'],
+    ['contact','Contact'],['lab','QE review lab'],['sdlc','Interactive lifecycle'],
+    ['system','QE design'],['directory','QE capabilities'],['interfaces','Integration'],
+    ['connections','Agent maps'],['lifecycle','Testing lifecycle'],['atlasmap','AtlasSDLC map'],
+    ['trace','Evidence trace'],['assurance','Assurance'],['economics','Economics'],['decision','Decision']
+  ]);
+  let previous;
+  function view() {
+    if (location.hash === '#toggle-goatcounter') return;
+    const id = location.hash.slice(1);
+    const route = routes.has(id) ? id : 'home';
+    if (route === previous) return;
+    previous = route;
+    record(route === 'home' ? '/' : '/' + route, routes.get(route));
+  }
+  const action = (path,title) => record(path,title,true);
+  document.addEventListener('click', e => {
+    const el = e.target.closest('a,button,summary');
+    if (!el) return;
+    if (el.matches('#resources a')) {
+      const verb = el.hasAttribute('download') ? 'Download' : 'View';
+      const file = el.pathname.split('/').pop().replace(/\.pdf$/,'');
+      action(verb.toLowerCase()+'/'+file,verb+' '+el.closest('article').querySelector('h3').textContent);
+    } else if (el.matches('a.email-marko')) action('contact/email','Email Marko click');
+    else if (el.matches('a[href^="https://www.linkedin.com/"]')) action('contact/linkedin','LinkedIn click');
+    else if (el.matches('.mzflow a')) action('qe/full-diagram','Open full-size QE workflow');
+    else if (el.matches('.mzflow summary') && !el.parentElement.open) action('qe/workflow','Expand QE workflow');
+    else if (el.matches('.tabs button')) action('case-study/'+el.textContent.trim().toLowerCase(),el.textContent.trim()+' case study');
+    else if (el.matches('.rail button,.goLane')) action('demo/lifecycle','Explore AI lifecycle');
+    else if (el.matches('#lab button')) action('demo/review','QE review lab interaction');
+    else if (el.matches('#connections button')) action('demo/maps','Explore agent maps');
+    else if (el.matches('#directory button')) action('demo/capabilities','Explore QE capabilities');
+    else if (el.matches('#atlas button')) action('demo/atlas','AtlasSDLC interaction');
+    else if (el.matches('#quality button')) action('demo/quality','Quality interaction');
+    else if (el.matches('#transformation button')) action('demo/transformation','Transformation interaction');
+  },true);
+  document.addEventListener('change', e => {
+    const section = e.target.closest('.page');
+    if (section && routes.has(section.id) && e.target.matches('input[type=range],input[type=radio],input[type=checkbox]'))
+      action('demo/'+section.id+'/control',routes.get(section.id)+' interactive control');
+  });
+  window.addEventListener('hashchange',view);
+  document.addEventListener('visibilitychange',flush);
+  view();
+  const script = document.createElement('script');
+  script.dataset.goatcounter = 'https://markozivkovic.goatcounter.com/count';
+  script.src = 'https://gc.zgo.at/count.js';
+  script.async = true;
+  script.onload = flush;
+  document.head.appendChild(script);
+})();
+</script>
+</body></html>
